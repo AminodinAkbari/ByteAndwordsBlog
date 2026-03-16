@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 from dotenv import load_dotenv
+import logging
 import os
 
 load_dotenv()
@@ -38,6 +39,7 @@ CELERY_TASK_TIME_LIMIT = 30 * 60
 CELERY_RESULT_BACKEND='redis://localhost:6379/'
 CELERY_BROKER_URL='redis://localhost:6379/'
 
+# Logging Configurations Options
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -62,13 +64,15 @@ LOGGING = {
     },
 
     'root': {
+        # TODO: I think it's better if we remove 'console' handler for production.
         'handlers': ['console', 'file'],
-        'level': 'DEBUG',
+        'level': 'INFO',
     },
 }
 
-ALLOWED_HOSTS = []
+logger = logging.getLogger(__name__)
 
+ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [

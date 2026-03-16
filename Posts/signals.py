@@ -5,17 +5,13 @@ from django.dispatch import receiver
 from Posts.models import Post
 
 from Posts.tasks import generate_post_summary_task
+from Blog.settings import logger
 
-logger = logging.getLogger(__name__)
-
-# TODO: Controll post size that not too big for generating summery via AI. 
-# TODO: If this secion enable , got this :
-    # TypeError: generate_post_summary_task() takes 1 positional argument but 2 were given
+# TODO: Control post size that not too big for generating summery via AI.
 @receiver(post_save, sender=Post)
 def generate_summary(sender, instance, created, **kwargs):
-    pass
-#    if created:
-#        print("THIS IS INSTANCE :" , instance.slug)
-#        transaction.on_commit(
-#            lambda: generate_post_summary_task.delay(instance.slug)
-#        )
+   logger.info("SIGNAL TRIGGER ...")
+   if created:
+       transaction.on_commit(
+           lambda: generate_post_summary_task.delay(instance.slug)
+       )
