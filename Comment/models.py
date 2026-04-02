@@ -24,7 +24,6 @@ class CommentModel(models.Model):
     This class defines the model for the comments section of the blog.
     """
     post = models.ForeignKey(Post, on_delete=models.CASCADE , related_name='comments')
-    # TODO: Change the model from User (from django.contrib.auth.models) to a custom user model if you create one (another user model in User/models.py)
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
@@ -36,7 +35,3 @@ class CommentModel(models.Model):
 
     def __str__(self):
         return self.content
-
-    # TODO: Add edit comment for comments. (edit by author only)
-    # def get_edit_url(self):
-    #     return reverse('edit_comment', args=[str(self.post.slug)])
