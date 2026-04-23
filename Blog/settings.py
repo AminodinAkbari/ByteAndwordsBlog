@@ -39,6 +39,8 @@ CELERY_TASK_TIME_LIMIT = 30 * 60
 CELERY_RESULT_BACKEND='redis://localhost:6379/'
 CELERY_BROKER_URL='redis://localhost:6379/'
 
+MAXIMUM_COMMENT_COUNT_FOR_A_POST = 2 # Each user can not create more than 2 comment for a post.
+
 # Logging Configurations Options
 LOGGING = {
     'version': 1,
@@ -88,9 +90,8 @@ INSTALLED_APPS = [
     'User',
     'Comment',
     'Authorization',
-    # Pip packages
+    # Pip packages (3rd-party apps)
     'django_filters',
-    # REST
     'rest_framework',
     'rest_framework_simplejwt'
 ]
@@ -153,7 +154,6 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PAGINATION_CLASS': 'Posts.pagination.NormalResultsPagination',
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
-
 }
 
 # Password validation
