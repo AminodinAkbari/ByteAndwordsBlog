@@ -27,30 +27,37 @@ from Posts.views import (
     CRUDTagView,
     SearchPostsView
     )
+
+from Comment.views import CommentsListCreateAPI, UpdateDestroyCommentAPI
 from Authorization.views import CurrentUserAPI
 from User.views import meViewSet
 from Utils.Health.test_db_connection import health_check
 
 from rest_framework_simplejwt.views import TokenObtainPairView , TokenRefreshView
 
+# TODO: Why just 'posts' urls listed in API root address ? (API root address means : 127.0.0.1:8001 or 8000)
+
 router = DefaultRouter(trailing_slash=False) 
 router.register(r'posts-lists' , PublishedPostViewSet, basename = 'posts')
-router.register(r'post' , CRUDPostsViewset, basename = 'post')
+router.register(r'post' , CRUDPostsViewset, basename = 'post (CRUD)')
 router.register(r'posts-by-tag' , PostsByTagView, basename = 'posts-by-tag')
 router.register(r'posts' , SearchPostsView , basename = 'posts-search')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('post_images/', PostsImagesView.as_view({"get": "list", "post": "create"})),
-    path('post_images/<pk>/', PostsImagesView.as_view({
+    path('post_images/<int:pk>/', PostsImagesView.as_view({
         "get": "retrieve",
         "delete": "destroy",
         "put": "update",
         "patch": "partial_update"
     })),
 
+    path('comments/<str:post_slug>' , CommentsListCreateAPI.as_view()),
+    path('comments-update-delete/<int:pk>' , UpdateDestroyCommentAPI.as_view()),
+
     path('tags/', CRUDTagView.as_view({"get" : "list"})),
-    path('tags/<slug>', CRUDTagView.as_view({
+    path('tags/<str:slug>', CRUDTagView.as_view({
         "post" : "create",
         "get": "retrieve",
         "delete": "destroy",
