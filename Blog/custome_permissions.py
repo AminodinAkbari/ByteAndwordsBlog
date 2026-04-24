@@ -1,6 +1,12 @@
 from rest_framework.permissions import BasePermission, SAFE_METHODS
-from Utils.user_map_updater import userCommentMapUpdaterManager
+from Comment.models import CommentModel
+from django.conf import settings
+from Blog.custom_exception import Locked
+from Blog.custom_exception import EditTimeLimitExceeded
 
+from django.utils import timezone
+from datetime import timedelta
+from django.conf import settings
 
 class IsAdminOrReadOnly(BasePermission):
     def has_permission(self, request, view):
@@ -24,10 +30,26 @@ class MaxCommentCountPerPost(BasePermission):
         if not post_slug:
             return False
 
-        # Use your existing manager
-        user_manager = userCommentMapUpdaterManager()
-        return user_manager.can_user_comment_again(request.user.id, post_slug)
+        comment_count = CommentModel.objects.filter(
+            author__id=request.user.id,
+            post__slug=post_slug
+        ).count()
+        
+        if not comment_count < settings.MAXIMUM_COMMENT_COUNT_FOR_A_POST:
+            raise Locked()
+        return True
     
+class TimeBasedEditPermission(BasePermission):
+    def has_object_permission(self, request, view, obj):
+        if request.method not in ('PATCH', 'PUT'):
+            return True
+
+        now = timezone.now()
+        allowed_until = obj.created_at + timedelta(minutes=settings.COMMENT_EDIT_TIMEOUT_MINUTES)
+        if now > allowed_until:
+            raise EditTimeLimitExceeded()
+        return True
+
 class AuthorOrReadOnly(BasePermission):
     """ Use cause: Post and Comment Model.
         (only post author and comment author have permissions on their own objects.)
