@@ -17,6 +17,7 @@ class CommentSerializer(serializers.ModelSerializer):
             'content',
             'author_username',
             'created_at',
+            'updated_at',
             'post_slug',
             'approved'
         ]
