@@ -40,6 +40,7 @@ CELERY_RESULT_BACKEND='redis://localhost:6379/'
 CELERY_BROKER_URL='redis://localhost:6379/'
 
 MAXIMUM_COMMENT_COUNT_FOR_A_POST = 2 # Each user can not create more than 2 comment for a post.
+COMMENT_EDIT_TIMEOUT_MINUTES = 2880  # User have a time window for updating the comments. (2880 = 2 days)
 
 # Logging Configurations Options
 LOGGING = {
