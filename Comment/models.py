@@ -27,7 +27,7 @@ class CommentModel(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True , null=True , blank=True)
+    updated_at = models.DateTimeField(auto_now=True) 
     is_approved = models.BooleanField(default=False , blank=False , null=False)
 
     class Meta:
