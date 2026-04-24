@@ -1,6 +1,6 @@
 from celery import shared_task
 
-from Blog.settings import OPENROUTER_API_KEY, logger
+from django.conf import settings
 from openrouter import OpenRouter
 from Posts.models import Post
 
@@ -17,9 +17,9 @@ def generate_post_summary_task(self, post_slug: str) -> None:
     """
     post = Post.objects.get(slug=post_slug)
 
-    logger.info(f"Requesting to AI - Post : {post_slug}")
+    settings.logger.info(f"Requesting to AI - Post : {post_slug}")
 
-    with OpenRouter(api_key=OPENROUTER_API_KEY) as client:
+    with OpenRouter(api_key=settings.OPENROUTER_API_KEY) as client:
         response = client.chat.send(
         model="gpt-4o-mini",
         messages=[
@@ -34,11 +34,11 @@ def generate_post_summary_task(self, post_slug: str) -> None:
         ]
     )
 
-    logger.info("Done. AI response received")
+    settings.logger.info("Done. AI response received")
 
     summary = response.choices[0].message.content
 
     post.summary = summary
     post.save(update_fields=['summary'])
 
-    logger.info(f"SUMMARY SAVED IN DATABASE FOR post slug :{post_slug}")
+    settings.logger.info(f"SUMMARY SAVED IN DATABASE FOR post slug :{post_slug}")
