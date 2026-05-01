@@ -23,9 +23,8 @@ from Posts.views import (
     PublishedPostViewSet,
     CRUDPostsViewset,
     PostsImagesView,
-    PostsByTagView,
     CRUDTagView,
-    SearchPostsView
+    PostsListView
     )
 
 from Comment.views import CommentsListCreateAPI, UpdateDestroyCommentAPI
@@ -40,8 +39,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView , TokenRefreshVie
 router = DefaultRouter(trailing_slash=False) 
 router.register(r'posts-lists' , PublishedPostViewSet, basename = 'posts')
 router.register(r'post' , CRUDPostsViewset, basename = 'post (CRUD)')
-router.register(r'posts-by-tag' , PostsByTagView, basename = 'posts-by-tag')
-router.register(r'posts' , SearchPostsView , basename = 'posts-search')
+router.register(r'posts' , PostsListView , basename = 'posts-search')
 
 urlpatterns = [
     path('admin/', admin.site.urls),

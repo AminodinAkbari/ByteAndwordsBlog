@@ -59,6 +59,7 @@ class PostDetailSerializer(serializers.ModelSerializer):
     """
     author_username = serializers.CharField(source='author.username', read_only=True)
     comments = CommentSerializer(many = True , read_only = True)
+    tags = TagsSerializer(many = True , read_only = True)
 
     class Meta:
         model = Post

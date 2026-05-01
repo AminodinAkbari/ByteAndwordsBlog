@@ -5,12 +5,10 @@ from django.db.models import F, Q
 from django.db.models.functions import Greatest
 
 from django.contrib.postgres.search import SearchQuery, SearchRank
-from django.contrib.postgres.search import SearchHeadline
+
 from django.contrib.postgres.search import TrigramSimilarity
 
-# Posts/views.py
 from rest_framework import permissions
-from rest_framework.exceptions import NotFound
 from rest_framework.viewsets import (
     ReadOnlyModelViewSet,
     GenericViewSet,
@@ -24,6 +22,9 @@ from rest_framework.mixins import (
     DestroyModelMixin,
     ListModelMixin
 )
+
+from Posts.custom_mixins import PostVisibilityMixin
+
 from Posts.models import Post,PostImages
 
 from Posts.serializer import (
@@ -36,42 +37,40 @@ from Posts.pagination import NormalResultsPagination
 from Posts.models import Post, Tag
 from Blog.custome_permissions import IsAdminOrReadOnly
 
-class SearchPostsView(ReadOnlyModelViewSet):
+class PostsListView(PostVisibilityMixin, ReadOnlyModelViewSet):
+    """
+    Unified endpoint for listing, searching, and filtering posts.
+    Query params:
+      q         - full‑text search
+      tag       - filter by one or more tags (OR logic, can repeat param)
+    """
     serializer_class = PostSerializer
 
     def get_queryset(self):
-        q = (self.request.query_params.get("q") or "").strip()
+        # Base queryset filtered by visibility (handles auth, drafts for authors etc.)
+        qs = super().get_queryset()
 
-        qs = Post.objects.filter(status="published")
+        # Tag filtering
+        tag_slugs = self.request.query_params.getlist('tag')
+        if tag_slugs:
+            qs = qs.filter(tags__slug__in=tag_slugs).distinct()
 
+        # Full‑text search
+        q = (self.request.query_params.get('q') or '').strip()
         if not q:
-            return qs.order_by("-published")
+            return qs.order_by('-published')
 
-        # 1) FTS query parsing: "websearch" feels natural for users
-        search_query = SearchQuery(q, config="english", search_type="websearch")
-
-        # 2) Rank from stored search_document
+        search_query = SearchQuery(q, config='english', search_type='websearch')
         qs = qs.annotate(
-            rank=SearchRank(F("search_document"), search_query),
-        )
-
-        # 3) Typo tolerance (trigram)
-        qs = qs.annotate(
+            rank=SearchRank(F('search_document'), search_query),
             similarity=Greatest(
-                TrigramSimilarity("title", q),
-                TrigramSimilarity("content", q),
-            )
-        )
-
-        # 4) Combine scores (tune weights to taste)
-        qs = qs.annotate(
-            score=(F("rank") * 1.0) + (F("similarity") * 0.3)
-        )
-
-        # 5) Filter out garbage
-        qs = qs.filter(
+                TrigramSimilarity('title', q),
+                TrigramSimilarity('content', q),
+            ),
+            score=(F('rank') * 1.0) + (F('similarity') * 0.3),
+        ).filter(
             Q(rank__gt=0.05) | Q(similarity__gt=0.15)
-        ).order_by("-score", "-published")
+        ).order_by('-score', '-published')
 
         return qs
         
@@ -119,17 +118,6 @@ class PostsImagesView(
     queryset = PostImages.objects.all()
     serializer_class = PostsImagesSerializer
     permission_classes = [IsAdminOrReadOnly]
-
-class PostsByTagView(ReadOnlyModelViewSet):
-    serializer_class = PostSerializer
-    pagination_class = NormalResultsPagination
-    permission_classes = [permissions.AllowAny]
-
-    def get_queryset(self):
-        slug = self.request.query_params.get('tag')
-        if not slug:
-            return Post.objects.none()
-        return Post.objects.filter(status='published', tags__slug=slug).distinct()
 
 class ListingTagsView(ReadOnlyModelViewSet):
     queryset = Tag.objects.all()

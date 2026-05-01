@@ -18,7 +18,7 @@ from django.conf import settings
 User = settings.AUTH_USER_MODEL
 from django.utils.text import slugify
 from django.urls import reverse
-from django_prose_editor.fields import ProseEditorField
+from Posts.queryset_method import PostQuerySet
 from Utils.html_sanitizer import PostHtmlContentSanitizer
 from django.contrib.postgres.search import SearchVectorField
 from django.contrib.postgres.indexes import GinIndex
@@ -54,6 +54,7 @@ class Post(models.Model):
         ('draft', 'Draft'),
         ('published', 'Published'),
     )
+    objects = PostQuerySet.as_manager()
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True , blank=True)
     # TODO: sanitize and secure the content from malicious inputs. do it with bleech in save method (for admin and API will work)
@@ -85,6 +86,7 @@ class Post(models.Model):
                 opclasses=["gin_trgm_ops"],
             ),
         ]
+        ordering = ['-published']
 
     def save(self , *args, **kwargs):
         request = kwargs.pop('request', None)
