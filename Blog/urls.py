@@ -29,7 +29,7 @@ from Posts.views import (
 
 from Comment.views import CommentsListCreateAPI, UpdateDestroyCommentAPI
 from Authorization.views import CurrentUserAPI
-from User.views import meViewSet
+from User.views import meViewSet, RegisterView
 from Utils.Health.test_db_connection import health_check
 
 from rest_framework_simplejwt.views import TokenObtainPairView , TokenRefreshView
@@ -74,10 +74,11 @@ urlpatterns += [
     path('token/refresh' , TokenRefreshView.as_view() , name="token_refresh")
 ]
 
-# Including all current user urls
+# Including all user urls
 me_avatar = meViewSet.as_view({"patch" : "avatar"})
 me_view_urls = [
-    path('me/avatar/' , me_avatar , name = "current_user_change_avatar")
+    path('me/avatar/' , me_avatar , name = "current_user_change_avatar"),
+    path('register/', RegisterView.as_view(), name='register'),
 ]
 
 # Healt endpoints

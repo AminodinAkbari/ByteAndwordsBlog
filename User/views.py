@@ -1,7 +1,9 @@
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
-from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework import generics, permissions
 from rest_framework.response import Response
+
+from User.serializer import UserRegistrationSerializer
 
 from Authorization.models import CustomAuthenticationUser
 from Posts.serializer import AvatarUploadSerializer
@@ -28,3 +30,8 @@ class meViewSet(viewsets.GenericViewSet):
             user._meta.get_field("avatar").storage.delete(old_avatar)
 
         return Response({"avatar_url" : user.avatar.url if user.avatar else None} , status =status.HTTP_200_OK )
+    
+class RegisterView(generics.CreateAPIView):
+    queryset = CustomAuthenticationUser.objects.all()
+    permission_classes = [permissions.AllowAny]
+    serializer_class = UserRegistrationSerializer
