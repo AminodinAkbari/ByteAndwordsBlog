@@ -19,7 +19,8 @@ class CommentSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
             'post_slug',
-            'approved'
+            'approved',
+            'edited'
         ]
 
     def create(self, validated_data):
@@ -37,5 +38,6 @@ class UpdateCommentSerializer(serializers.ModelSerializer):
         
     def update(self, instance, validated_data):
         instance.content = validated_data['content']
+        instance.edited = True   # ← this marks the comment as genuinely edited
         instance.save()
         return instance
