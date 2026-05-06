@@ -27,7 +27,7 @@ from Posts.views import (
     PostsListView
     )
 
-from Comment.views import CommentsListCreateAPI, UpdateDestroyCommentAPI
+from Comment.views import CommentsListCreateAPI, UpdateDestroyCommentAPI, toggle_like
 from Authorization.views import CurrentUserAPI
 from User.views import meViewSet, RegisterView
 from Utils.Health.test_db_connection import health_check
@@ -53,6 +53,7 @@ urlpatterns = [
 
     path('comments/<str:post_slug>' , CommentsListCreateAPI.as_view()),
     path('comments-update-delete/<int:pk>' , UpdateDestroyCommentAPI.as_view()),
+    path('comments/<int:comment_id>/like/', toggle_like, name='toggle-like'),
 
     path('tags/', CRUDTagView.as_view({"get" : "list"})),
     path('tags/<str:slug>', CRUDTagView.as_view({

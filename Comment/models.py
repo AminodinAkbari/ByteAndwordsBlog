@@ -30,9 +30,25 @@ class CommentModel(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     edited = models.BooleanField(default=False)
     is_approved = models.BooleanField(default=False , blank=False , null=False)
+    # parent column use for reply feature .
+    parent = models.ForeignKey(
+        'self',
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name='replies'
+    )
 
     class Meta:
         ordering = ['-created_at']
 
     def __str__(self):
         return self.content
+    
+class CommentLike(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    comment = models.ForeignKey(CommentModel, on_delete=models.CASCADE, related_name='likes')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'comment')   # one like per user

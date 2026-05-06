@@ -3,16 +3,23 @@ CORS origins for local development plus ContentSecurityPolicyMiddleware for avoi
 
 For production we must restrict Access-Control-Allow-Origin to our real domain, or better yet, use django-cors-headers because it validates origins, supports caching, and is bulletproof.
 """
+from django.http import HttpResponse
 
 # TODO: Check if this CORS policy not standard and we should do some changes on it. For now , it's fit for local development.
 # This middleware uses in MIDDLEWARE in settings.py file.
+
 class LocalCorsMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        response = self.get_response(request)
-        # Allow React dev origin
+        # Handle CORS preflight (OPTIONS) directly
+        if request.method == "OPTIONS":
+            response = HttpResponse(status=200)
+        else:
+            response = self.get_response(request)
+
+        # Add CORS headers to every response
         response["Access-Control-Allow-Origin"] = "http://localhost:5173"
         response["Access-Control-Allow-Credentials"] = "true"
         response["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
