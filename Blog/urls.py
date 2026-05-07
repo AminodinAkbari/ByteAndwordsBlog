@@ -78,6 +78,7 @@ urlpatterns += [
 # Including all user urls
 me_avatar = meViewSet.as_view({"patch" : "avatar"})
 me_view_urls = [
+    path('me/', CurrentUserAPI.as_view(), name='current_user'),
     path('me/avatar/' , me_avatar , name = "current_user_change_avatar"),
     path('register/', RegisterView.as_view(), name='register'),
 ]

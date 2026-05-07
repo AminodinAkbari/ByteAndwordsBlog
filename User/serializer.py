@@ -7,14 +7,20 @@ class UsersListingSerializer(serializers.ModelSerializer):
     """
     This serializer using when we want list all users.
     """
+    # avatar_url = serializers.CharField(source='avatar')
     class Meta:
         model = CustomAuthenticationUser
         fields = [
            'id',
-           'email',
            'username',
+           'avatar',
+           'bio',
+           'is_staff',
+           'is_active',
+           'last_login',
+           'date_joined'
         ]
-        read_only_fields = ['id' , 'email' , 'date_joined' , 'last_login' , 'is_staff' , 'is_active']
+        read_only_fields = ['id' , 'date_joined' , 'last_login' , 'is_staff' , 'is_active', 'username' , 'email']
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(required=True)

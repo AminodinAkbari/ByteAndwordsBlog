@@ -1,24 +1,11 @@
-# Comment/serializers.py
 from rest_framework import serializers
 from Comment.models import CommentModel
 from Authorization.models import CustomAuthenticationUser
 from Posts.models import Post
 
-class ReplySerializer(serializers.ModelSerializer):
-    author_username = serializers.CharField(source='author.username', read_only=True)
-    edited = serializers.BooleanField(read_only=True)
-    approved = serializers.BooleanField(source='is_approved', read_only=True)
-    post_slug = serializers.CharField(source = 'post.slug' , read_only = True)
-
-    class Meta:
-        model = CommentModel
-        fields = [
-            'id', 'content', 'author_username', 'created_at', 'updated_at',
-            'edited', 'approved', 'post_slug'
-        ]
-
 class CommentSerializer(serializers.ModelSerializer):
     author_username = serializers.CharField(source='author.username', read_only=True)
+    author_avatar = serializers.SerializerMethodField()
     post_slug = serializers.CharField(source='post.slug', read_only=True)
     approved = serializers.BooleanField(source='is_approved', read_only=True)
     edited = serializers.BooleanField(read_only=True)
@@ -31,7 +18,7 @@ class CommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = CommentModel
         fields = [
-            'id', 'content', 'author_username', 'created_at', 'updated_at',
+            'id', 'content', 'author_username','author_avatar' , 'created_at', 'updated_at',
             'post_slug', 'approved', 'edited', 'parent_id', 'replies','likes_count', 'is_liked'
         ]
 
@@ -57,7 +44,23 @@ class CommentSerializer(serializers.ModelSerializer):
         if request and request.user.is_authenticated:
             return obj.likes.filter(user=request.user).exists()
         return False
-        
+    
+    def get_author_avatar(self, obj):
+        request = self.context.get('request')
+        if obj.author.avatar:
+            # Return full URL so the frontend doesn't need to prepend anything
+            if request:
+                return request.build_absolute_uri(obj.author.avatar.url)
+            return obj.author.avatar.url
+        return None
+
+class ReplySerializer(CommentSerializer):
+        """ Same serializer with comments but with different fields. """
+        fields = [
+            'id', 'content', 'author_username', 'created_at', 'updated_at',
+            'edited', 'approved', 'post_slug'
+        ]
+
 class UpdateCommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = CommentModel
