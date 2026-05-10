@@ -20,7 +20,7 @@ class UsersListingSerializer(serializers.ModelSerializer):
            'last_login',
            'date_joined'
         ]
-        read_only_fields = ['id' , 'date_joined' , 'last_login' , 'is_staff' , 'is_active', 'username' , 'email']
+        read_only_fields = ['id' , 'date_joined' , 'last_login' , 'is_staff' , 'is_active' , 'email']
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(required=True)

@@ -24,7 +24,8 @@ from Posts.views import (
     CRUDPostsViewset,
     PostsImagesView,
     CRUDTagView,
-    PostsListView
+    PostsListView,
+    CategoryViewSet
     )
 
 from Comment.views import CommentsListCreateAPI, UpdateDestroyCommentAPI, toggle_like
@@ -32,7 +33,8 @@ from Authorization.views import CurrentUserAPI
 from User.views import meViewSet, RegisterView
 from Utils.Health.test_db_connection import health_check
 
-from rest_framework_simplejwt.views import TokenObtainPairView , TokenRefreshView
+from rest_framework_simplejwt.views import TokenRefreshView
+from Authorization.views import CustomTokenObtainPairView
 
 # TODO: Why just 'posts' urls listed in API root address ? (API root address means : 127.0.0.1:8001 or 8000)
 
@@ -40,6 +42,8 @@ router = DefaultRouter(trailing_slash=False)
 router.register(r'posts-lists' , PublishedPostViewSet, basename = 'posts')
 router.register(r'post' , CRUDPostsViewset, basename = 'post (CRUD)')
 router.register(r'posts' , PostsListView , basename = 'posts-search')
+
+router.register(r'categories/', CategoryViewSet, basename='categories'),
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -71,7 +75,7 @@ urlpatterns = [
 
 # Include tokens
 urlpatterns += [
-    path('token/' , TokenObtainPairView.as_view() , name="token_obtain"),
+    path('token/' , CustomTokenObtainPairView.as_view() , name="token_obtain"),
     path('token/refresh' , TokenRefreshView.as_view() , name="token_refresh")
 ]
 

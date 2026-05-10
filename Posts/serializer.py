@@ -14,7 +14,7 @@ class TagsSerializer(serializers.ModelSerializer):
         model = Tag
         exclude = ['id']
 
-class CategorySerializer(serializers.ModelSerializer):
+class CategorySerializer(TagsSerializer):
     """
     Serializer for Tag mode.
     """
@@ -27,7 +27,7 @@ class PostSerializer(serializers.ModelSerializer):
     Serializer for the Post model.
     """
     author_username = serializers.CharField(source='author.username', read_only=True)
-    category = CategorySerializer(many = True , read_only = True)
+    category = serializers.StringRelatedField(read_only=True)
     tags = serializers.SlugRelatedField(
         many=True,
         read_only=True,
@@ -54,29 +54,57 @@ class PostSerializer(serializers.ModelSerializer):
         read_only_fields = ['author_username']
 
 class PostDetailSerializer(serializers.ModelSerializer):
-    """
-    Serializer for post detail (Post model)
-    """
     author_username = serializers.CharField(source='author.username', read_only=True)
-    comments = CommentSerializer(many = True , read_only = True)
-    tags = TagsSerializer(many = True , read_only = True)
+    comments = CommentSerializer(many=True, read_only=True)
+    tags = TagsSerializer(many=True, read_only=True)
+    category = CategorySerializer(read_only=True)   # read‑only detail
+
+    # Write‑only fields
+    tags_input = serializers.ListField(child=serializers.CharField(), write_only=True, required=False)
+    category_input = serializers.SlugRelatedField(
+        slug_field='slug',
+        queryset=Category.objects.all(),
+        write_only=True,
+        required=False
+    )
 
     class Meta:
         model = Post
         fields = [
-            'id',
-            'title',
-            'content',
-            'slug',
-            'published',
-            'status',
-            'tags',
-            'author_username',
-            'category',
-            'cover_image',
-            'comments'
+            'id', 'title', 'content', 'slug', 'published', 'status',
+            'tags', 'author_username', 'category', 'cover_image', 'comments',
+            'tags_input', 'category_input',
         ]
         read_only_fields = ['author_username']
+
+    def create(self, validated_data):
+        tag_names = validated_data.pop('tags_input', [])
+        category = validated_data.pop('category_input', None)   # single object or None
+        post = super().create(validated_data)
+        post.category = category   # set the foreign key directly
+        post.save()
+        self._assign_tags(post, tag_names)
+        return post
+
+    def update(self, instance, validated_data):
+        tag_names = validated_data.pop('tags_input', None)
+        category = validated_data.pop('category_input', None)
+        instance = super().update(instance, validated_data)
+        if category is not None:
+            instance.category = category
+            instance.save()
+        if tag_names is not None:
+            self._assign_tags(instance, tag_names)
+        return instance
+
+    def _assign_tags(self, post, tag_names):
+        # Tags – always get or create (unchanged)
+        if tag_names:
+            tags = []
+            for name in tag_names:
+                tag, _ = Tag.objects.get_or_create(name=name.strip())
+                tags.append(tag)
+            post.tags.set(tags)
 
 class BaseImageUploaderSerializer(serializers.Serializer):
     image = serializers.ImageField(required=True)

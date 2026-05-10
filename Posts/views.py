@@ -31,10 +31,11 @@ from Posts.serializer import (
     PostSerializer,
     PostsImagesSerializer,
     PostDetailSerializer,
-    TagsSerializer
+    TagsSerializer,
+    CategorySerializer
 )
 from Posts.pagination import NormalResultsPagination
-from Posts.models import Post, Tag
+from Posts.models import Post, Tag, Category
 from Blog.custome_permissions import IsAdminOrReadOnly
 
 class PostsListView(PostVisibilityMixin, ReadOnlyModelViewSet):
@@ -133,6 +134,11 @@ class CRUDTagView(
     ListModelMixin    
 ):
     queryset = Tag.objects.all()
+    pagination_class = None
     serializer_class = TagsSerializer
     permission_classes = [IsAdminOrReadOnly]
     lookup_field = "slug"
+
+class CategoryViewSet(ReadOnlyModelViewSet):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
