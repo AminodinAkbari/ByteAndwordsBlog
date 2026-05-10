@@ -53,6 +53,7 @@ class Post(models.Model):
     STATUS_CHOICES = (
         ('draft', 'Draft'),
         ('published', 'Published'),
+        ('deleted' , 'Deleted')
     )
     objects = PostQuerySet.as_manager()
     title = models.CharField(max_length=200)
@@ -65,7 +66,7 @@ class Post(models.Model):
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='draft')
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     tags = models.ManyToManyField(Tag, blank=True)
-    category = models.ManyToManyField(Category, blank=True)
+    category = models.ForeignKey(Category, blank=True, null=True, on_delete=models.SET_NULL, related_name='posts')
     cover_image = models.ImageField(upload_to='posts_cover/%Y/%m/%d', blank=True)
     summary = models.TextField(blank=True, null=True)
 

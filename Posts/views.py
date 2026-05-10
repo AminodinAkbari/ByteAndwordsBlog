@@ -73,7 +73,7 @@ class PostsListView(PostVisibilityMixin, ReadOnlyModelViewSet):
             Q(rank__gt=0.05) | Q(similarity__gt=0.15)
         ).order_by('-score', '-published')
 
-        return qs
+        return qs.exclude(status='deleted')
         
 class ALLPostsCustomMixins:
     """Custom Mixin to filter published posts."""
@@ -92,6 +92,9 @@ class PublishedPostViewSet(PublishedPostBySlugMixin, ReadOnlyModelViewSet):
     """ This view listing all published posts. """
     serializer_class = PostSerializer
     pagination_class = NormalResultsPagination
+    
+    def get_queryset(self):
+        return Post.objects.filter(status='published')   # exclude drafts and deleted
 
     
 class CRUDPostsViewset(
@@ -105,6 +108,11 @@ class CRUDPostsViewset(
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
+        
+    def perform_destroy(self, instance):
+        # Soft delete: set status to 'deleted' and save
+        instance.status = 'deleted'
+        instance.save(update_fields=['status'])
     
 
 class PostsImagesView(
