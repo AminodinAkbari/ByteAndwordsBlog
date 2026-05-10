@@ -54,7 +54,10 @@ class PostsListView(PostVisibilityMixin, ReadOnlyModelViewSet):
         # Tag filtering
         tag_slugs = self.request.query_params.getlist('tag')
         if tag_slugs:
-            qs = qs.filter(tags__slug__in=tag_slugs).distinct()
+            for slug in tag_slugs:
+                qs = qs.filter(tags__slug = slug)
+            qs.distinct()
+                
 
         # Full‑text search
         q = (self.request.query_params.get('q') or '').strip()
