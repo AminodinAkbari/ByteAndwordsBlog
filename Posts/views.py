@@ -95,9 +95,15 @@ class PublishedPostViewSet(PublishedPostBySlugMixin, ReadOnlyModelViewSet):
     """ This view listing all published posts. """
     serializer_class = PostSerializer
     pagination_class = NormalResultsPagination
-    
+    lookup_field = "slug"
+
     def get_queryset(self):
-        return Post.objects.filter(status='published')   # exclude drafts and deleted
+        qs = Post.objects.filter(status='published') # exclude drafts and deleted
+        # Optional filter by author username
+        author_username = self.request.query_params.get('author')
+        if author_username:
+            qs = qs.filter(author__username=author_username)
+        return qs
 
     
 class CRUDPostsViewset(

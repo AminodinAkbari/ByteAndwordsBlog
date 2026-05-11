@@ -30,7 +30,7 @@ from Posts.views import (
 
 from Comment.views import CommentsListCreateAPI, UpdateDestroyCommentAPI, toggle_like
 from Authorization.views import CurrentUserAPI
-from User.views import meViewSet, RegisterView
+from User.views import PublicUserDetail, meViewSet, RegisterView
 from Utils.Health.test_db_connection import health_check
 
 from rest_framework_simplejwt.views import TokenRefreshView
@@ -85,6 +85,7 @@ me_view_urls = [
     path('me/', CurrentUserAPI.as_view(), name='current_user'),
     path('me/avatar/' , me_avatar , name = "current_user_change_avatar"),
     path('register/', RegisterView.as_view(), name='register'),
+    path('users/<str:username>/', PublicUserDetail.as_view(), name='public-user-detail'),
 ]
 
 # Healt endpoints

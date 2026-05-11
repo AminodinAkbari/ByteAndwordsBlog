@@ -8,6 +8,10 @@ from User.serializer import UserRegistrationSerializer
 from Authorization.models import CustomAuthenticationUser
 from Posts.serializer import AvatarUploadSerializer
 
+from rest_framework.generics import RetrieveAPIView
+from User.serializer import PublicUserSerializer
+from django.contrib.auth import get_user_model
+
 class meViewSet(viewsets.GenericViewSet):
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = AvatarUploadSerializer
@@ -35,3 +39,10 @@ class RegisterView(generics.CreateAPIView):
     queryset = CustomAuthenticationUser.objects.all()
     permission_classes = [permissions.AllowAny]
     serializer_class = UserRegistrationSerializer
+
+
+User = get_user_model()
+class PublicUserDetail(RetrieveAPIView):
+    queryset = User.objects.all()
+    serializer_class = PublicUserSerializer
+    lookup_field = 'username'

@@ -45,3 +45,14 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         validated_data.pop('password2')
         user = CustomAuthenticationUser.objects.create_user(**validated_data)
         return user
+
+class PublicUserSerializer(serializers.ModelSerializer):
+    comments_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CustomAuthenticationUser
+        fields = ['username', 'avatar', 'bio', 'date_joined', 'comments_count']
+        read_only_fields = fields
+        
+    def get_comments_count(self, obj):
+        return obj.commentmodel_set.filter(is_approved=True).count()
