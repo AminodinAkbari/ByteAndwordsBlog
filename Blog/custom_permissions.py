@@ -55,9 +55,13 @@ class AuthorOrReadOnly(BasePermission):
         (only post author and comment author have permissions on their own objects.)
     """
     def has_object_permission(self, request, view, obj):
+        requested_user = request.user
         if request.method in SAFE_METHODS:
             return True
         else:
-            if request.user:
-                return obj.author == request.user
+            if requested_user:
+                try:
+                    return obj.author == requested_user
+                except:
+                    return obj.uploaded_by == requested_user
             return False

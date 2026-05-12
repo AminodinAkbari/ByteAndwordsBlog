@@ -36,7 +36,7 @@ from Posts.serializer import (
 )
 from Posts.pagination import NormalResultsPagination
 from Posts.models import Post, Tag, Category
-from Blog.custome_permissions import IsAdminOrReadOnly
+from Blog import custom_permissions
 
 class PostsListView(PostVisibilityMixin, ReadOnlyModelViewSet):
     """
@@ -112,7 +112,7 @@ class CRUDPostsViewset(
 ):
     """ create,read,update and delete posts models."""
     serializer_class = PostDetailSerializer
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [custom_permissions.IsAdminOrReadOnly]
     lookup_field = "slug"
 
     def perform_create(self, serializer):
@@ -124,18 +124,18 @@ class CRUDPostsViewset(
         instance.save(update_fields=['status'])
     
 
-class PostsImagesView(
-    GenericViewSet,
-    CreateModelMixin,        # POST
-    RetrieveModelMixin,      # GET /pk/
-    UpdateModelMixin,        # PUT/PATCH /pk/
-    DestroyModelMixin,       # DELETE /pk/
-    ListModelMixin           # GET /
-):
-    """ This viewset provides CRUD operations for PostImages. """
+class PostsImagesView(GenericViewSet, CreateModelMixin, RetrieveModelMixin,
+                      UpdateModelMixin, DestroyModelMixin, ListModelMixin):
     queryset = PostImages.objects.all()
     serializer_class = PostsImagesSerializer
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [custom_permissions.AuthorOrReadOnly]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        # If 'mine=true' query param is passed, return only current user's images
+        if self.request.query_params.get('mine') == 'true':
+            return qs.filter(uploaded_by=self.request.user)
+        return qs
 
 class ListingTagsView(ReadOnlyModelViewSet):
     queryset = Tag.objects.all()
@@ -153,7 +153,7 @@ class CRUDTagView(
     queryset = Tag.objects.all()
     pagination_class = None
     serializer_class = TagsSerializer
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [custom_permissions.IsAdminOrReadOnly]
     lookup_field = "slug"
 
 class CategoryViewSet(ReadOnlyModelViewSet):

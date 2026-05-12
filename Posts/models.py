@@ -123,16 +123,20 @@ class Post(models.Model):
         return self.title
 
 def post_article_location(self, filename):
-    return f"posts_images/{self.post.slug}/{filename}"
+    loc = f"posts_images/{self.uploaded_by.username}/{filename}"
+    return loc
 
 class PostImages(models.Model):
-    post = models.ForeignKey(Post, on_delete=models.CASCADE)
+    post = models.ForeignKey(Post, on_delete=models.CASCADE,null=True, blank=True)
+    uploaded_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     image = models.ImageField(upload_to = post_article_location)
     alt = models.CharField(max_length = 300)
     caption = models.TextField(null=True , blank = True)
 
     def delete(self ,*args ,**kwargs):
-        post_images_folder_path = os.path.join(str(settings.MEDIA_ROOT) + f"/posts_images/{self.post.slug}")
-        shutil.rmtree(post_images_folder_path , ignore_errors = True)
-        super(PostImages , self).delete(*args , **kwargs)
+        # TODO: This function maybe keep some empty folders.
+        # removes the physical file from the storage (use save=False to avoid extra save)
+        self.image.delete(save=False)
+        # removes from database ()
+        super().delete(*args, **kwargs)
 

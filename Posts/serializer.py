@@ -154,15 +154,19 @@ class PostInilineImageUploadSerializer(BaseImageUploaderSerializer):
     # ALLOWED_FORMATS same as parent
 
 class PostsImagesSerializer(serializers.ModelSerializer):
-    image = serializers.ImageField(required = False , allow_null = True)
+    image = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = PostImages
         fields = '__all__'
+        read_only_fields = ['uploaded_by']
 
-    def validate_image(self , file):
+    def create(self, validated_data):
+        validated_data['uploaded_by'] = self.context['request'].user
+        return super().create(validated_data)
+
+    def validate_image(self, file):
         if file is None:
             return None
-
         validator = PostInilineImageUploadSerializer()
         return validator.validate_image(file)
