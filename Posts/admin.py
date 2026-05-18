@@ -1,7 +1,8 @@
 from django.contrib import admin
-from Posts.models import Post,Tag,Category,PostImages
+from Posts import models
 
-admin.site.register(Post)
-admin.site.register(Tag)
-admin.site.register(Category)
-admin.site.register(PostImages)
+admin.site.register(models.Post)
+admin.site.register(models.Tag)
+admin.site.register(models.Category)
+admin.site.register(models.PostImages)
+admin.site.register(models.PostView)

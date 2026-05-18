@@ -69,9 +69,10 @@ class Post(models.Model):
     category = models.ForeignKey(Category, blank=True, null=True, on_delete=models.SET_NULL, related_name='posts')
     cover_image = models.ImageField(upload_to='posts_cover/%Y/%m/%d', blank=True)
     summary = models.TextField(blank=True, null=True)
+    view_count = models.PositiveIntegerField(default=0)
 
     search_document = SearchVectorField(null=True, editable=False)
-
+    
     class Meta:
         indexes = [
             GinIndex(fields=["search_document"], name="post_search_gin"),
@@ -88,7 +89,7 @@ class Post(models.Model):
             ),
         ]
         ordering = ['-published']
-
+        
     def save(self , *args, **kwargs):
         request = kwargs.pop('request', None)
         if not self.slug:
@@ -106,9 +107,7 @@ class Post(models.Model):
         if request is not None and not self.author_id:
             self.author = request.user
 
-        super(Post, self).save(*args, **kwargs)
-
-
+        super(Post, self).save(*args, **kwargs)        
 
     # TODO: make delete of this model and next model DRY
     def delete(self ,*args ,**kwargs):
@@ -121,6 +120,19 @@ class Post(models.Model):
 
     def __str__(self):
         return self.title
+    
+class PostView(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='views')
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    session_key = models.CharField(max_length=40, blank=True, null=True)
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['post', '-created_at']),
+            models.Index(fields=['ip_address', 'session_key']),
+        ]
 
 def post_article_location(self, filename):
     loc = f"posts_images/{self.uploaded_by.username}/{filename}"

@@ -34,10 +34,10 @@ class PostSerializer(serializers.ModelSerializer):
         slug_field='name'
     )
     published_data = serializers.DateTimeField(source='published', read_only=True)
+    view_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Post
-        # These are the fields that will be converted to JSON
         fields = [
             'title',
             'slug',
@@ -49,7 +49,8 @@ class PostSerializer(serializers.ModelSerializer):
             'category',
             # TODO: When I add an image , in API result I see 404 in final link. fix it.
             'cover_image',
-            'summary'
+            'summary',
+            'view_count'
         ]
         read_only_fields = ['author_username']
 
@@ -67,13 +68,15 @@ class PostDetailSerializer(serializers.ModelSerializer):
         write_only=True,
         required=False
     )
+    view_count = serializers.IntegerField(read_only=True)
+
 
     class Meta:
         model = Post
         fields = [
             'id', 'title', 'content', 'slug', 'published', 'status',
             'tags', 'author_username', 'category', 'cover_image', 'comments',
-            'tags_input', 'category_input',
+            'tags_input', 'category_input', 'view_count'
         ]
         read_only_fields = ['author_username']
 

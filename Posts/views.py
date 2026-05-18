@@ -3,17 +3,21 @@ This file contains the views for the Posts app. one of the views is FBV (Functio
 """
 from django.db.models import F, Q
 from django.db.models.functions import Greatest
+from django.utils import timezone
 
 from django.contrib.postgres.search import SearchQuery, SearchRank
 
 from django.contrib.postgres.search import TrigramSimilarity
 
-from rest_framework import permissions
+from rest_framework.response import Response
+from rest_framework import permissions, status
 from rest_framework.viewsets import (
     ReadOnlyModelViewSet,
     GenericViewSet,
     ModelViewSet
 )
+from rest_framework.decorators import action
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 from rest_framework.mixins import (
     CreateModelMixin,
@@ -25,7 +29,7 @@ from rest_framework.mixins import (
 
 from Posts.custom_mixins import PostVisibilityMixin
 
-from Posts.models import Post,PostImages
+from Posts.models import Post,PostImages, PostView
 
 from Posts.serializer import (
     PostSerializer,
@@ -37,6 +41,13 @@ from Posts.serializer import (
 from Posts.pagination import NormalResultsPagination
 from Posts.models import Post, Tag, Category
 from Blog import custom_permissions
+
+# anonymous users get 100/hour, and authenticated users also get 100/hour, but the limits are tracked separately.
+class ViewLogAnonThrottle(AnonRateThrottle):
+    rate = '100/hour'
+
+class ViewLogUserThrottle(UserRateThrottle):
+    rate = '100/hour'
 
 class PostsListView(PostVisibilityMixin, ReadOnlyModelViewSet):
     """
@@ -104,6 +115,40 @@ class PublishedPostViewSet(PublishedPostBySlugMixin, ReadOnlyModelViewSet):
         if author_username:
             qs = qs.filter(author__username=author_username)
         return qs
+    
+    @action(detail=True, methods=['post'], url_path='view', throttle_classes=[ViewLogAnonThrottle,ViewLogUserThrottle])
+    def log_view(self, request, slug=None):
+        post = self.get_object()
+        ip = request.META.get('REMOTE_ADDR')
+        visitor_id = request.headers.get('X-Visitor-Id', '')
+        cutoff = timezone.now() - timezone.timedelta(minutes=30)
+
+        # Use IP + visitor_id for dedup (fallback to session_key if available)
+        lookup = {
+            'post': post,
+            'ip_address': ip,
+            'created_at__gte': cutoff
+        }
+        if visitor_id:
+            lookup['session_key'] = visitor_id    # reuse the session_key field
+        else:
+            # fallback for bots / curl
+            lookup['session_key'] = request.session.session_key or None
+
+        recent = PostView.objects.filter(**lookup).exists()
+
+        if not recent:
+            PostView.objects.create(
+                post=post,
+                user=request.user if request.user.is_authenticated else None,
+                session_key=visitor_id or request.session.session_key,
+                ip_address=ip
+            )
+            Post.objects.filter(pk=post.pk).update(
+                view_count=F('view_count') + 1
+            )
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     
 class CRUDPostsViewset(
