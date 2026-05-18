@@ -68,6 +68,11 @@ class PostsListView(PostVisibilityMixin, ReadOnlyModelViewSet):
             for slug in tag_slugs:
                 qs = qs.filter(tags__slug = slug)
             qs.distinct()
+            
+        # Category filtering
+        category_slug = self.request.query_params.get('category')
+        if category_slug:
+            qs = qs.filter(category__slug=category_slug)
                 
 
         # Full‑text search
@@ -114,6 +119,10 @@ class PublishedPostViewSet(PublishedPostBySlugMixin, ReadOnlyModelViewSet):
         author_username = self.request.query_params.get('author')
         if author_username:
             qs = qs.filter(author__username=author_username)
+        category_slug = self.request.query_params.get('category')
+        # Optional filter by category slug
+        if category_slug:
+            qs = qs.filter(category__slug = category_slug)
         return qs
     
     @action(detail=True, methods=['post'], url_path='view', throttle_classes=[ViewLogAnonThrottle,ViewLogUserThrottle])
