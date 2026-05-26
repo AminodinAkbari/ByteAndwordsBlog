@@ -58,7 +58,9 @@ class PostDetailSerializer(serializers.ModelSerializer):
     author_username = serializers.CharField(source='author.username', read_only=True)
     comments = CommentSerializer(many=True, read_only=True)
     tags = TagsSerializer(many=True, read_only=True)
-    category = CategorySerializer(read_only=True)   # read‑only detail
+    category = CategorySerializer(read_only=True)
+    
+    clear_cover = serializers.BooleanField(write_only=True, required=False)
 
     # Write‑only fields
     tags_input = serializers.ListField(child=serializers.CharField(), write_only=True, required=False)
@@ -75,14 +77,15 @@ class PostDetailSerializer(serializers.ModelSerializer):
         model = Post
         fields = [
             'id', 'title', 'content', 'slug', 'published', 'status',
-            'tags', 'author_username', 'category', 'cover_image', 'comments',
-            'tags_input', 'category_input', 'view_count'
+            'tags', 'author_username', 'category', 'cover_image','clear_cover', 'comments',
+            'tags_input', 'category_input', 'view_count',
         ]
         read_only_fields = ['author_username']
 
     def create(self, validated_data):
         tag_names = validated_data.pop('tags_input', [])
         category = validated_data.pop('category_input', None)   # single object or None
+        validated_data.pop('clear_cover')
         post = super().create(validated_data)
         post.category = category   # set the foreign key directly
         post.save()
@@ -92,6 +95,17 @@ class PostDetailSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         tag_names = validated_data.pop('tags_input', None)
         category = validated_data.pop('category_input', None)
+        clear_cover = validated_data.pop('clear_cover', False)
+        
+        new_cover = validated_data.get("cover_image", None)
+        old_cover = instance.cover_image if instance.cover_image else None
+        
+        if (clear_cover or new_cover) and old_cover:
+            old_cover.delete()
+        
+        if clear_cover:
+            instance.cover_image = None
+        
         instance = super().update(instance, validated_data)
         if category is not None:
             instance.category = category
@@ -108,6 +122,10 @@ class PostDetailSerializer(serializers.ModelSerializer):
                 tag, _ = Tag.objects.get_or_create(name=name.strip())
                 tags.append(tag)
             post.tags.set(tags)
+            
+    def validate_cover_image(self, file):
+        validator = BaseImageUploaderSerializer()
+        return validator.validate_image(file)
 
 class BaseImageUploaderSerializer(serializers.Serializer):
     image = serializers.ImageField(required=True)
@@ -118,7 +136,7 @@ class BaseImageUploaderSerializer(serializers.Serializer):
     def validate_image(self, file):
         # 1) size check
         if file.size > self.MAX_IMAGE_MB:
-            raise serializers.ValidationError(f"Image must be ≤ {self.MAX_IMAGE_MB} MB.")
+            raise serializers.ValidationError(f"Image must be ≤ {self.MAX_IMAGE_MB / 1024 / 1024} MB.")
 
         # 2) real image check + allowed formats
         # rewind is important because DRF may have already read the file pointer
