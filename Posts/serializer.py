@@ -42,6 +42,7 @@ class PostSerializer(serializers.ModelSerializer):
             'title',
             'slug',
             'content',
+            'content_fa',
             'published_data',
             'status',
             'tags',
@@ -76,7 +77,7 @@ class PostDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Post
         fields = [
-            'id', 'title', 'content', 'slug', 'published', 'status',
+            'id', 'title','title_fa' ,'content','content_fa', 'slug', 'published', 'status',
             'tags', 'author_username', 'category', 'cover_image','clear_cover', 'comments',
             'tags_input', 'category_input', 'view_count',
         ]

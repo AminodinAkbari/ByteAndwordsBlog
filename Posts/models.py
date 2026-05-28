@@ -57,9 +57,11 @@ class Post(models.Model):
     )
     objects = PostQuerySet.as_manager()
     title = models.CharField(max_length=200)
+    title_fa = models.CharField(max_length=200, blank=True, null=True)
     slug = models.SlugField(max_length=200, unique=True , blank=True)
     # TODO: sanitize and secure the content from malicious inputs. do it with bleech in save method (for admin and API will work)
     content = models.TextField()
+    content_fa = models.TextField(blank=True, null=True)   # Persian content
     created = models.DateTimeField(default=timezone.now)
     updated = models.DateTimeField(auto_now=True)
     published = models.DateTimeField(blank=True , default=timezone.now , null=True) # if the post is published, set the published date (automatically set when the model updated)
@@ -101,6 +103,8 @@ class Post(models.Model):
         # sanitize post html content
         if self.content:
             self.content = html_sanitizer.sanitize_html(self.content)
+        if self.content_fa:
+            self.content_fa = html_sanitizer.sanitize_html(self.content_fa)
 
         # current user should be the author of the post
         # TODO: can we remove this section and pass the responsability to DRF it self ?
