@@ -172,7 +172,7 @@ class CoverImageUploadSerializer(BaseImageUploaderSerializer):
     ...
 
 class PostInilineImageUploadSerializer(BaseImageUploaderSerializer):
-    MAX_IMAGE_MB = 8388608 # 8 MB
+    MAX_IMAGE_MB = 1048576 # 1 MB
     # ALLOWED_FORMATS same as parent
 
 class PostsImagesSerializer(serializers.ModelSerializer):
