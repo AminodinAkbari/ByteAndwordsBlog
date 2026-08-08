@@ -45,32 +45,37 @@ MAXIMUM_COMMENT_COUNT_FOR_A_POST = 2 # Each user can not create more than 2 comm
 COMMENT_EDIT_TIMEOUT_MINUTES = 2880  # User have a time window for updating the comments. (2880 = 2 days)
 
 # Logging Configurations Options
+IS_PRODUCTION = os.environ.get('RENDER', False)  # Render sets this automatically
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
-
     'formatters': {
         'verbose': {
             'format': '[{levelname}] {asctime} {name} {message}',
             'style': '{',
         },
     },
-
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
             'formatter': 'verbose',
         },
-        'file': {
-            'class': 'logging.FileHandler',
-            'filename': 'logs/actions_log.log',
-            'formatter': 'verbose',
-        },
+        # Only add the file handler if we are NOT in production
+        **(
+            {
+                'file': {
+                    'class': 'logging.FileHandler',
+                    'filename': 'logs/actions_log.log',
+                    'formatter': 'verbose',
+                }
+            }
+            if not IS_PRODUCTION
+            else {}
+        ),
     },
-
     'root': {
-        # TODO: I think it's better if we remove 'console' handler for production.
-        'handlers': ['console', 'file'] if DEBUG else ['console'],
+        'handlers': ['console'] + (['file'] if not IS_PRODUCTION else []),
         'level': 'INFO',
     },
 }
