@@ -70,7 +70,7 @@ LOGGING = {
 
     'root': {
         # TODO: I think it's better if we remove 'console' handler for production.
-        'handlers': ['console', 'file'],
+        'handlers': ['console', 'file'] if DEBUG else ['console'],
         'level': 'INFO',
     },
 }
