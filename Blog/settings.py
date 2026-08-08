@@ -32,7 +32,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-%9xx#*opy)5ekp00y2-a7ke6%f0-f%(%!b+aoohgv!1f*9keaq'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 # Celery Configuration Options
 CELERY_TIMEZONE = 'Asia/Tehran'
@@ -83,7 +83,7 @@ SIMPLE_JWT = {
 
 logger = logging.getLogger(__name__)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1']
 # Application definition
 
 INSTALLED_APPS = [
