@@ -88,7 +88,7 @@ SIMPLE_JWT = {
 
 logger = logging.getLogger(__name__)
 
-ALLOWED_HOSTS = ['127.0.0.1']
+ALLOWED_HOSTS = ['127.0.0.1' , 'weblog-55gn.onrender.com']
 # Application definition
 
 INSTALLED_APPS = [
