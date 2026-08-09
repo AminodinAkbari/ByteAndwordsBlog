@@ -32,7 +32,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-%9xx#*opy)5ekp00y2-a7ke6%f0-f%(%!b+aoohgv!1f*9keaq'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 # Celery Configuration Options
 CELERY_TIMEZONE = 'Asia/Tehran'
